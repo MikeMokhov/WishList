@@ -253,37 +253,6 @@ main { flex: 1; }
 .hidden { display: none !important; }
 
 /* List */
-.filter-tabs {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 2px 2px 16px;
-  scrollbar-width: none;
-}
-
-.filter-tabs::-webkit-scrollbar { display: none; }
-
-.filter-btn {
-  flex-shrink: 0;
-  border: 1.5px solid var(--border);
-  background: var(--surface);
-  padding: 8px 14px;
-  border-radius: 20px;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-soft);
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-  white-space: nowrap;
-}
-
-.filter-btn.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-}
-
 .list-status {
   text-align: center;
   color: var(--text-soft);

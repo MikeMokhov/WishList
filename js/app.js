@@ -46,11 +46,8 @@ const typePicker = document.getElementById('type-picker');
 const typeCards = [...typePicker.querySelectorAll('.type-card')];
 const giftFields = document.getElementById('gift-fields');
 const titleLabel = document.getElementById('wish-title-label');
-const filterTabs = document.getElementById('filter-tabs');
-const filterButtons = [...filterTabs.querySelectorAll('.filter-btn')];
 
 let selectedType = 'gift';
-let currentFilter = 'all';
 let latestWishes = [];
 
 let toastTimer = null;
@@ -95,14 +92,6 @@ backBtn.addEventListener('click', () => {
   typePicker.classList.remove('hidden');
 });
 
-filterButtons.forEach(btn => {
-  btn.addEventListener('click', () => {
-    currentFilter = btn.dataset.filter;
-    filterButtons.forEach(b => b.classList.toggle('active', b === btn));
-    renderWishes();
-  });
-});
-
 addToggle.addEventListener('click', showTypePicker);
 
 cancelBtn.addEventListener('click', closeAddFlow);
@@ -123,9 +112,7 @@ function renderWishes() {
   statusEl.classList.add('hidden');
   listEl.innerHTML = '';
 
-  const wishes = currentFilter === 'all'
-    ? latestWishes
-    : latestWishes.filter(w => (w.type || 'other') === currentFilter);
+  const wishes = latestWishes;
 
   if (wishes.length === 0) {
     emptyEl.classList.remove('hidden');
