@@ -1,4 +1,5 @@
 import { firebaseConfig } from './firebase-config.js';
+import { telegramConfig } from './telegram-config.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {
   getFirestore, collection, addDoc, deleteDoc, doc,
@@ -7,15 +8,49 @@ import {
 
 const isConfigured = firebaseConfig.apiKey && firebaseConfig.apiKey !== 'REPLACE_ME';
 
+const isTelegramConfigured = telegramConfig.botToken && telegramConfig.botToken !== 'REPLACE_ME'
+  && telegramConfig.chatId && telegramConfig.chatId !== 'REPLACE_ME';
+
+function notifyTelegram(wish) {
+  if (!isTelegramConfigured) return;
+  const meta = TYPE_META[wish.type] || TYPE_META.other;
+  let text = `${meta.icon} Новая хотелка (${meta.label.toLowerCase()})\n\n${wish.title}`;
+  if (wish.note) text += `\n${wish.note}`;
+  if (wish.link) text += `\n${wish.link}`;
+
+  const url = `https://api.telegram.org/bot${telegramConfig.botToken}/sendMessage`;
+  fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: telegramConfig.chatId, text })
+  }).catch(err => console.error('Telegram notify failed', err));
+}
+
+const TYPE_META = {
+  gift: { icon: '🎁', label: 'Подарить' },
+  action: { icon: '✨', label: 'Сделать' },
+  other: { icon: '💭', label: 'Другое' }
+};
+
 const listEl = document.getElementById('wish-list');
 const statusEl = document.getElementById('list-status');
 const emptyEl = document.getElementById('empty-state');
 const form = document.getElementById('wish-form');
-const addCard = document.getElementById('add-card');
 const addToggle = document.getElementById('add-toggle');
 const cancelBtn = document.getElementById('cancel-btn');
 const formError = document.getElementById('form-error');
 const toast = document.getElementById('toast');
+
+const typeSelect = document.getElementById('type-select');
+const typeButtons = [...typeSelect.querySelectorAll('.type-btn')];
+const giftFields = document.getElementById('gift-fields');
+const titleLabel = document.getElementById('wish-title-label');
+const filterTabs = document.getElementById('filter-tabs');
+const filterButtons = [...filterTabs.querySelectorAll('.filter-btn')];
+
+let selectedType = 'gift';
+let currentFilter = 'all';
+let latestWishes = [];
 
 let toastTimer = null;
 function showToast(msg) {
@@ -24,6 +59,25 @@ function showToast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.classList.add('hidden'), 2200);
 }
+
+function setSelectedType(type) {
+  selectedType = type;
+  typeButtons.forEach(b => b.classList.toggle('active', b.dataset.type === type));
+  giftFields.classList.toggle('hidden', type !== 'gift');
+  titleLabel.textContent = type === 'action' ? 'Что сделать? *' : 'Что хочешь? *';
+}
+
+typeButtons.forEach(btn => {
+  btn.addEventListener('click', () => setSelectedType(btn.dataset.type));
+});
+
+filterButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    currentFilter = btn.dataset.filter;
+    filterButtons.forEach(b => b.classList.toggle('active', b === btn));
+    renderWishes();
+  });
+});
 
 addToggle.addEventListener('click', () => {
   form.classList.toggle('hidden');
@@ -35,6 +89,7 @@ addToggle.addEventListener('click', () => {
 
 cancelBtn.addEventListener('click', () => {
   form.reset();
+  setSelectedType('gift');
   formError.classList.add('hidden');
   form.classList.add('hidden');
   addToggle.classList.remove('hidden');
@@ -52,9 +107,13 @@ function formatDate(ts) {
   return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
 }
 
-function renderWishes(wishes) {
+function renderWishes() {
   statusEl.classList.add('hidden');
   listEl.innerHTML = '';
+
+  const wishes = currentFilter === 'all'
+    ? latestWishes
+    : latestWishes.filter(w => (w.type || 'other') === currentFilter);
 
   if (wishes.length === 0) {
     emptyEl.classList.remove('hidden');
@@ -63,12 +122,14 @@ function renderWishes(wishes) {
   emptyEl.classList.add('hidden');
 
   for (const wish of wishes) {
+    const type = wish.type || 'other';
+    const meta = TYPE_META[type] || TYPE_META.other;
     const li = document.createElement('li');
     li.className = 'wish-card';
 
     const thumb = wish.image
-      ? `<img class="wish-thumb" src="${escapeHtml(wish.image)}" alt="" onerror="this.outerHTML='<div class=&quot;wish-thumb-fallback&quot;>🎁</div>'">`
-      : `<div class="wish-thumb-fallback">🎁</div>`;
+      ? `<img class="wish-thumb" src="${escapeHtml(wish.image)}" alt="" onerror="this.outerHTML='<div class=&quot;wish-thumb-fallback&quot;>${meta.icon}</div>'">`
+      : `<div class="wish-thumb-fallback">${meta.icon}</div>`;
 
     const link = wish.link
       ? `<a class="wish-link" href="${escapeHtml(wish.link)}" target="_blank" rel="noopener noreferrer">Смотреть →</a>`
@@ -81,6 +142,9 @@ function renderWishes(wishes) {
     li.innerHTML = `
       ${thumb}
       <div class="wish-body">
+        <div class="wish-title-row">
+          <span class="wish-badge type-${type}">${meta.icon} ${meta.label}</span>
+        </div>
         <p class="wish-title">${escapeHtml(wish.title)}</p>
         ${note}
         <div class="wish-meta">
@@ -118,8 +182,8 @@ if (!isConfigured) {
   const wishesQuery = query(collection(db, 'wishes'), orderBy('createdAt', 'desc'));
 
   onSnapshot(wishesQuery, (snapshot) => {
-    const wishes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-    renderWishes(wishes);
+    latestWishes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderWishes();
   }, (err) => {
     statusEl.classList.remove('hidden');
     statusEl.textContent = 'Не удалось загрузить список. Проверь настройки Firebase.';
@@ -132,8 +196,8 @@ if (!isConfigured) {
 
     const title = document.getElementById('wish-title').value.trim();
     const note = document.getElementById('wish-note').value.trim();
-    const link = document.getElementById('wish-link').value.trim();
-    const image = document.getElementById('wish-image').value.trim();
+    const link = selectedType === 'gift' ? document.getElementById('wish-link').value.trim() : '';
+    const image = selectedType === 'gift' ? document.getElementById('wish-image').value.trim() : '';
 
     if (!title) {
       formError.textContent = 'Напиши, что ты хочешь :)';
@@ -147,10 +211,12 @@ if (!isConfigured) {
 
     try {
       await addDoc(collection(db, 'wishes'), {
-        title, note, link, image,
+        type: selectedType, title, note, link, image,
         createdAt: serverTimestamp()
       });
+      notifyTelegram({ type: selectedType, title, note, link });
       form.reset();
+      setSelectedType('gift');
       form.classList.add('hidden');
       addToggle.classList.remove('hidden');
       showToast('Хотелка добавлена 💛');

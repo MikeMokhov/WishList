@@ -28,8 +28,14 @@
       </button>
 
       <form id="wish-form" class="wish-form hidden">
+        <div class="type-select" id="type-select" role="tablist">
+          <button type="button" class="type-btn active" data-type="gift">🎁 Подарить</button>
+          <button type="button" class="type-btn" data-type="action">✨ Сделать</button>
+          <button type="button" class="type-btn" data-type="other">💭 Другое</button>
+        </div>
+
         <label class="field">
-          <span>Что хочешь? *</span>
+          <span id="wish-title-label">Что хочешь? *</span>
           <input type="text" id="wish-title" placeholder="Например: плед в клеточку" required maxlength="120">
         </label>
 
@@ -38,15 +44,17 @@
           <textarea id="wish-note" placeholder="Цвет, размер, почему захотелось — что угодно" maxlength="300" rows="2"></textarea>
         </label>
 
-        <label class="field">
-          <span>Ссылка на товар</span>
-          <input type="url" id="wish-link" placeholder="https://...">
-        </label>
+        <div class="field-group" id="gift-fields">
+          <label class="field">
+            <span>Ссылка на товар</span>
+            <input type="url" id="wish-link" placeholder="https://... (необязательно)">
+          </label>
 
-        <label class="field">
-          <span>Ссылка на фото</span>
-          <input type="url" id="wish-image" placeholder="https://... (необязательно)">
-        </label>
+          <label class="field">
+            <span>Ссылка на фото</span>
+            <input type="url" id="wish-image" placeholder="https://... (необязательно)">
+          </label>
+        </div>
 
         <div class="form-actions">
           <button type="button" class="btn btn-ghost" id="cancel-btn">Отмена</button>
@@ -57,6 +65,12 @@
     </section>
 
     <section class="list-section">
+      <div class="filter-tabs" id="filter-tabs">
+        <button type="button" class="filter-btn active" data-filter="all">Все</button>
+        <button type="button" class="filter-btn" data-filter="gift">🎁 Подарить</button>
+        <button type="button" class="filter-btn" data-filter="action">✨ Сделать</button>
+        <button type="button" class="filter-btn" data-filter="other">💭 Другое</button>
+      </div>
       <div class="list-status" id="list-status">Загружаю список…</div>
       <ul class="wish-list" id="wish-list"></ul>
       <div class="empty-state hidden" id="empty-state">
@@ -74,6 +88,7 @@
 <div class="toast hidden" id="toast"></div>
 
 <script type="module" src="js/firebase-config.js"></script>
+<script type="module" src="js/telegram-config.js"></script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>
