@@ -113,34 +113,61 @@ main { flex: 1; }
   gap: 14px;
 }
 
-.type-select {
-  display: flex;
-  gap: 6px;
-  background: var(--bg-soft);
-  padding: 5px;
-  border-radius: 14px;
+.type-picker {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  margin-bottom: 28px;
 }
 
-.type-btn {
-  flex: 1;
+.type-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-soft);
+  border-radius: 16px;
+  padding: 18px 8px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.type-card:hover {
+  background: var(--surface);
+  border-color: var(--accent);
+}
+
+.type-card:active { transform: scale(0.96); }
+
+.type-card-icon { font-size: 30px; line-height: 1; }
+
+.type-card-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  text-align: center;
+}
+
+.back-btn {
+  align-self: flex-start;
   border: none;
   background: transparent;
-  padding: 9px 6px;
-  border-radius: 10px;
+  color: var(--text-soft);
   font-family: inherit;
   font-size: 13px;
   font-weight: 700;
-  color: var(--text-soft);
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-  white-space: nowrap;
+  padding: 4px 2px;
+  margin-bottom: -2px;
 }
 
-.type-btn.active {
-  background: var(--surface);
-  color: var(--accent-dark);
-  box-shadow: var(--shadow-sm);
-}
+.back-btn:hover { color: var(--accent-dark); }
 
 .field-group {
   display: flex;

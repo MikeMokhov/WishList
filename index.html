@@ -27,12 +27,23 @@
         <span>Добавить хотелку</span>
       </button>
 
+      <div class="type-picker hidden" id="type-picker">
+        <button type="button" class="type-card" data-type="gift">
+          <span class="type-card-icon">🎁</span>
+          <span class="type-card-label">Подарить</span>
+        </button>
+        <button type="button" class="type-card" data-type="action">
+          <span class="type-card-icon">📅</span>
+          <span class="type-card-label">Организовать</span>
+        </button>
+        <button type="button" class="type-card" data-type="other">
+          <span class="type-card-icon">💭</span>
+          <span class="type-card-label">Другое</span>
+        </button>
+      </div>
+
       <form id="wish-form" class="wish-form hidden">
-        <div class="type-select" id="type-select" role="tablist">
-          <button type="button" class="type-btn active" data-type="gift">🎁 Подарить</button>
-          <button type="button" class="type-btn" data-type="action">✨ Сделать</button>
-          <button type="button" class="type-btn" data-type="other">💭 Другое</button>
-        </div>
+        <button type="button" class="back-btn" id="back-btn">← Назад к выбору</button>
 
         <label class="field">
           <span id="wish-title-label">Что хочешь? *</span>
@@ -68,7 +79,7 @@
       <div class="filter-tabs" id="filter-tabs">
         <button type="button" class="filter-btn active" data-filter="all">Все</button>
         <button type="button" class="filter-btn" data-filter="gift">🎁 Подарить</button>
-        <button type="button" class="filter-btn" data-filter="action">✨ Сделать</button>
+        <button type="button" class="filter-btn" data-filter="action">📅 Организовать</button>
         <button type="button" class="filter-btn" data-filter="other">💭 Другое</button>
       </div>
       <div class="list-status" id="list-status">Загружаю список…</div>

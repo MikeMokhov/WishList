@@ -28,7 +28,7 @@ function notifyTelegram(wish) {
 
 const TYPE_META = {
   gift: { icon: '🎁', label: 'Подарить' },
-  action: { icon: '✨', label: 'Сделать' },
+  action: { icon: '📅', label: 'Организовать' },
   other: { icon: '💭', label: 'Другое' }
 };
 
@@ -38,11 +38,12 @@ const emptyEl = document.getElementById('empty-state');
 const form = document.getElementById('wish-form');
 const addToggle = document.getElementById('add-toggle');
 const cancelBtn = document.getElementById('cancel-btn');
+const backBtn = document.getElementById('back-btn');
 const formError = document.getElementById('form-error');
 const toast = document.getElementById('toast');
 
-const typeSelect = document.getElementById('type-select');
-const typeButtons = [...typeSelect.querySelectorAll('.type-btn')];
+const typePicker = document.getElementById('type-picker');
+const typeCards = [...typePicker.querySelectorAll('.type-card')];
 const giftFields = document.getElementById('gift-fields');
 const titleLabel = document.getElementById('wish-title-label');
 const filterTabs = document.getElementById('filter-tabs');
@@ -60,15 +61,38 @@ function showToast(msg) {
   toastTimer = setTimeout(() => toast.classList.add('hidden'), 2200);
 }
 
-function setSelectedType(type) {
+function applyTypeToForm(type) {
   selectedType = type;
-  typeButtons.forEach(b => b.classList.toggle('active', b.dataset.type === type));
   giftFields.classList.toggle('hidden', type !== 'gift');
-  titleLabel.textContent = type === 'action' ? 'Что сделать? *' : 'Что хочешь? *';
+  titleLabel.textContent = type === 'action' ? 'Что организовать? *' : 'Что хочешь? *';
 }
 
-typeButtons.forEach(btn => {
-  btn.addEventListener('click', () => setSelectedType(btn.dataset.type));
+function showTypePicker() {
+  typePicker.classList.remove('hidden');
+  form.classList.add('hidden');
+  addToggle.classList.add('hidden');
+}
+
+function closeAddFlow() {
+  form.reset();
+  formError.classList.add('hidden');
+  form.classList.add('hidden');
+  typePicker.classList.add('hidden');
+  addToggle.classList.remove('hidden');
+}
+
+typeCards.forEach(card => {
+  card.addEventListener('click', () => {
+    applyTypeToForm(card.dataset.type);
+    typePicker.classList.add('hidden');
+    form.classList.remove('hidden');
+    document.getElementById('wish-title').focus();
+  });
+});
+
+backBtn.addEventListener('click', () => {
+  form.classList.add('hidden');
+  typePicker.classList.remove('hidden');
 });
 
 filterButtons.forEach(btn => {
@@ -79,21 +103,9 @@ filterButtons.forEach(btn => {
   });
 });
 
-addToggle.addEventListener('click', () => {
-  form.classList.toggle('hidden');
-  addToggle.classList.toggle('hidden');
-  if (!form.classList.contains('hidden')) {
-    document.getElementById('wish-title').focus();
-  }
-});
+addToggle.addEventListener('click', showTypePicker);
 
-cancelBtn.addEventListener('click', () => {
-  form.reset();
-  setSelectedType('gift');
-  formError.classList.add('hidden');
-  form.classList.add('hidden');
-  addToggle.classList.remove('hidden');
-});
+cancelBtn.addEventListener('click', closeAddFlow);
 
 function escapeHtml(str) {
   const div = document.createElement('div');
@@ -215,10 +227,7 @@ if (!isConfigured) {
         createdAt: serverTimestamp()
       });
       notifyTelegram({ type: selectedType, title, note, link });
-      form.reset();
-      setSelectedType('gift');
-      form.classList.add('hidden');
-      addToggle.classList.remove('hidden');
+      closeAddFlow();
       showToast('Хотелка добавлена 💛');
     } catch (err) {
       console.error(err);
